@@ -1,0 +1,32 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+*.log
+.DS_Store
+Thumbs.db
+
+# 插件目录里真正庞大的那部分是第三方运行时（python_embeded/ 约 8268 个文件、
+# searxng/ 约 1111 个，加上模型权重可达数百 MB），属可再获得的运行资源：
+# 删掉目录、跑一次插件自带的 setup.bat 即可重建，故不入库。
+# 插件自己写的源码（plugin.json / server.py / setup.bat / README.md …）是要入库的。
+plugins/**/python_embeded/
+plugins/**/searxng/
+plugins/**/__pycache__/
+plugins/**/models/
+plugins/**/*.gguf
+plugins/**/*.bin
+
+# 便携版打包产物（scripts/build_portable.cmd 的产出）
+QuickAI/
+dist/QuickAI/
+
+# 本地密钥与数据（插件各目录下的 .env 同样不入库）
+.env
+
+# 第三方二进制：由 plugins/video-tool/setup.bat 联网重建，不入库
+plugins/**/ffmpeg.exe
+plugins/**/ffprobe.exe
+
+# 原单行 base64 文本已拆为图片与提示词，不再入库
+docs/chattool提示栏.txt

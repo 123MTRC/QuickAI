@@ -1,0 +1,109 @@
+{
+  "id": "voice-tool",
+  "name": "语音工具",
+  "provides": [],
+  "runtime": {
+    "command": "python_embeded/python.exe",
+    "protocol": "openai-compatible",
+    "port": 17836,
+    "config": {
+      "stt_model": "base"
+    },
+    "args": [
+      "../server.py",
+      "--port",
+      "{port}",
+      "--stt-model",
+      "{stt_model}"
+    ]
+  },
+  "config_ui": [
+    {
+      "key": "auto_read",
+      "label": "自动朗读回复",
+      "type": "bool",
+      "hint": "回复完成后自动朗读最后一条文本（≤2000 字）。默认关闭 = 手动点消息旁的 🔊 按钮。"
+    },
+    {
+      "key": "voice",
+      "label": "默认音色",
+      "type": "select",
+      "options": [
+        "zh-CN-YunxiNeural",
+        "zh-CN-XiaoxiaoNeural",
+        "zh-CN-YunyangNeural",
+        "zh-CN-XiaoyiNeural",
+        "zh-CN-YunjianNeural",
+        "zh-CN-YunyeNeural",
+        "zh-CN-liaoning-XiaobeiNeural",
+        "zh-CN-shaanxi-XiaoniNeural"
+      ],
+      "hint": "edge 引擎音色（常用中文音色见下拉）；SAPI 离线模式使用系统默认音色。用 tts_voices 可查询全量。"
+    },
+    {
+      "key": "rate",
+      "label": "语速",
+      "type": "text",
+      "placeholder": "+0%",
+      "hint": "填数字即可：10 = 加快 10%，-20 = 放慢 20%，0 = 正常。也兼容 +10% 写法。"
+    },
+    {
+      "key": "stt_model",
+      "label": "转写模型规格",
+      "type": "select",
+      "options": [
+        "base",
+        "small",
+        "medium",
+        "large-v3"
+      ],
+      "hint": "faster-whisper 模型：base（约 145MB，推荐）/ small（约 480MB）/ medium（约 1.5GB）/ large-v3（约 3GB）。首次转写自动下载，改动后插件重启。"
+    }
+  ],
+  "tools": [
+    {
+      "name": "tts_speak",
+      "description": "把一段文字合成为语音并生成音频文件（mp3/wav），返回音频路径。当用户说「读给我听 / 朗读这段 / 用语音告诉我」时调用。edge-tts 在线引擎不可用时会自动降级为 Windows 离线语音。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "要朗读的文本（≤5000 字）"
+          },
+          "voice": {
+            "type": "string",
+            "description": "可选：音色。edge 引擎如 zh-CN-YunxiNeural（男）/ zh-CN-XiaoxiaoNeural（女）；SAPI 引擎如 Microsoft Huihui Desktop。用 tts_voices 查询可用音色"
+          },
+          "rate": {
+            "type": "string",
+            "description": "可选：语速，如 +10% 或 -20%"
+          },
+          "engine": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "edge",
+              "sapi"
+            ],
+            "description": "合成引擎：auto（默认，edge 失败自动降级 SAPI）/ edge（在线，音质好）/ sapi（离线）"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "tts_voices",
+      "description": "列出当前可用的朗读音色（edge 在线音色与 Windows 本机音色分开列出）。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    }
+  ],
+  "enabled": true,
+  "autostart": false
+}

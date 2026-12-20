@@ -1,0 +1,70 @@
+# SearXNG 配置（联网工具插件内嵌实例）
+#
+# 两个必须知道的坑（都已在本文件里规避，改动时别踩回去）：
+#  1. 必须声明 use_default_settings —— 否则 SearXNG 会用本文件**整体替换**默认配置，
+#     导致 default_doi_resolver 等顶层键缺失，/search 直接 500。
+#     声明后本文件是「增量覆盖」，engines 按 name 与默认配置合并（shortcut 也来自默认配置）。
+#  2. 不要给多个引擎留空 shortcut —— 缺省值同为 "-"，两个引擎都是 "-"
+#     会触发 "ambiguous shortcut" 并 sys.exit(1)（进程秒退，端口永远起不来）。
+#
+# 引擎取舍依据 ref/Vane-工具记录与问题排查.md 的实测结论：
+#   可用 -> baidu / 360search / duckduckgo / google
+#   不用 -> sogou（实测崩溃）、bing（实测长期 0 结果）
+
+use_default_settings:
+  engines:
+    keep_only: ["baidu", "360search", "duckduckgo", "google"]
+
+general:
+  instance_name: "quickai-web-tool"
+  enable_metrics: false
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  default_lang: "zh-CN"
+  # 默认配置只开 html；server.py 用 format=json 取结果，不开就会 403。
+  formats:
+    - html
+    - json
+  ban_time_on_fail: 5
+  max_ban_time_on_fail: 120
+  suspended_times:
+    SearxEngineCaptcha: 86400
+    SearxEngineTooManyRequests: 3600
+    cf_SearxEngineCaptcha: 129600
+    cf_SearxEngineAccessDenied: 86400
+    recaptcha_SearxEngineCaptcha: 604800
+
+server:
+  port: 18080
+  bind_address: "127.0.0.1"
+  secret_key: "quickai-web-tool-please-change-me"
+  base_url: false
+  image_proxy: false
+  http_protocol_version: "1.0"
+  method: "GET"
+  default_http_headers:
+    X-Content-Type-Options: nosniff
+    X-XSS-Protection: "1; mode=block"
+    X-Robots-Tag: noindex, nofollow
+    Referrer-Policy: no-referrer
+
+# 只改这 4 个引擎的启用状态与单引擎超时；shortcut 等沿用默认配置。
+#
+# timeout 必须显式压下来：默认配置里 duckduckgo/google 会各自等到 20s 才超时，
+# 一个不可达的引擎就能把整次搜索拖到 20s+，直接吃掉核心 30s 预算的大半。
+# 压到 6s 后，即使某个引擎不可达，整次搜索也能在 10s 内带着其它引擎的结果返回。
+engines:
+  - name: baidu
+    disabled: false
+    timeout: 6.0
+  - name: 360search
+    disabled: false
+    timeout: 6.0
+  - name: duckduckgo
+    disabled: false
+    timeout: 6.0
+  - name: google
+    disabled: false
+    timeout: 6.0

@@ -1,0 +1,25 @@
+# 统一行尾：仓库里一律存 LF，签出到 Windows 时转 CRLF。
+# 不加这个文件时的症状：每次 git add 都刷一片
+#   warning: LF will be replaced by CRLF the next time Git touches it
+# 更麻烦的是，若哪次有人用别的配置提交，diff 会变成整片的"行尾变化"，
+# 真正的改动淹在里面看不出来。
+* text=auto
+
+# 二进制文件：绝不能被当成文本做行尾转换（转换即损坏）
+*.png binary
+*.ico binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.zip binary
+*.gguf binary
+*.bin binary
+*.db binary
+
+# 锁文件保持 LF，避免不同平台 diff 抖动
+pnpm-lock.yaml text eol=lf
+src-tauri/Cargo.lock text eol=lf

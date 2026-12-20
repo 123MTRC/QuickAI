@@ -1,0 +1,58 @@
+{
+  "id": "video-tool",
+  "name": "视频工具",
+  "provides": [],
+  "runtime": {
+    "command": "python_embeded/python.exe",
+    "protocol": "openai-compatible",
+    "port": 17838,
+    "config": {},
+    "args": ["../server.py", "--port", "{port}"]
+  },
+  "config_ui": [],
+  "tools": [
+    {
+      "name": "video_info",
+      "description": "读取视频的元信息（时长、分辨率、编码、音轨），用于判断视频规模、规划抽帧策略。支持本地文件路径与 http(s) URL。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "视频文件路径（与 read_file 同界）或 http(s) URL"
+          }
+        },
+        "required": ["path"]
+      }
+    },
+    {
+      "name": "video_frames",
+      "description": "从视频中抽取帧图像供你**观看分析**（帧图会作为图像注入你的上下文，需要 vision 能力的模型）。在时间范围内均匀抽帧；要细看某段就缩小 start_sec/end_sec 区间加大 count。返回帧图路径与每帧时间戳。",
+      "vision_output": true,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "视频文件路径或 http(s) URL"
+          },
+          "count": {
+            "type": "integer",
+            "description": "抽帧数量，默认 6，上限 12"
+          },
+          "start_sec": {
+            "type": "number",
+            "description": "起始时间（秒），默认 0"
+          },
+          "end_sec": {
+            "type": "number",
+            "description": "结束时间（秒），默认到片尾"
+          }
+        },
+        "required": ["path"]
+      }
+    }
+  ],
+  "enabled": true,
+  "autostart": false
+}

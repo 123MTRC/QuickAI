@@ -1,0 +1,7 @@
+allowBuilds:
+  esbuild: set this to true or false
+# pnpm 10+ 起，package.json 里的 "pnpm.onlyBuiltDependencies" 不再生效（会打印
+# "The pnpm field in package.json is no longer read"），构建脚本白名单改到这里。
+# esbuild 的安装脚本负责取平台二进制，不允许执行会导致 vite 起不来。
+onlyBuiltDependencies:
+  - esbuild

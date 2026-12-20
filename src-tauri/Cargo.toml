@@ -1,0 +1,56 @@
+[package]
+name = "quickai"
+version = "0.1.0"
+description = "轻量便携 AI 助手"
+edition = "2021"
+default-run = "quickai"
+
+[lib]
+name = "quickai_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset", "devtools", "tray-icon"] }
+
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", features = ["json", "stream", "rustls-tls", "multipart"] }
+futures-util = "0.3"
+base64 = "0.22"
+# 内置工具（get_datetime）需要本地时区时间；chrono 已在依赖树中（0.4.45），直接启用
+chrono = "0.4"
+# 技能导入：市面主流技能包是 zip（如 GitHub 下载的 SKILL.md 包）。
+# zip 是纯 Rust crate，编译期链进 exe，不产生外部运行时依赖，不影响便携性。
+# 只开 deflate（最常见的压缩方式），不拉 bzip2 / zstd 等多余实现。
+zip = { version = "2", default-features = false, features = ["deflate"] }
+# 读系统剪贴板（read_clipboard 工具）。arboard 跨平台、纯 Rust，编译进 exe 不影响便携性。
+# 关掉 default-features：文本剪贴板不需要 image 支持，避免拉入 image 依赖。
+arboard = { version = "3", default-features = false }
+# 工作空间内主动搜索：glob 做文件名匹配、walkdir 做目录遍历、regex 做内容正则。
+# 三者均纯 Rust、编译进 exe，不产生外部运行时依赖，不影响便携性。
+glob = "0.3"
+walkdir = "2"
+regex = "1"
+# 用户内容库（对话 / 技能 / 提示词）改用 SQLite。
+# 原因：JSON 是整份读写模型，数据量一大就无法增量更新、无法只取列表字段、损坏粒度是全库；
+# 而这些内容未来要沉淀为知识库，需要检索（FTS5）与聚合 —— 那是数据库的领域。
+# bundled = 从源码编译 SQLite 并自带 FTS5，不需要系统安装 SQLite，
+# 也不产生外部运行时依赖（编译期链进 exe，保持便携）。
+rusqlite = { version = "0.32", default-features = false, features = ["bundled"] }
+# 截屏（capture_screen 工具，工具第二批）。xcap 纯 Rust API 直接枚举显示器截图，
+# 编译期链进 exe 不影响便携性。image 是它公开 API 里的类型来源（RgbaImage），
+# 也是 PNG 编码用的 crate；此前刻意没引（arboard 关了 image 特性），本工具 unavoidable。
+xcap = "0.9"
+image = { version = "0.25", default-features = false, features = ["png"] }
+tauri-plugin-opener = "2"
+
+[[bin]]
+name = "quickai"
+path = "src/main.rs"

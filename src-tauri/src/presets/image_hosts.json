@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "presets": [
+    {
+      "id": "imgbb",
+      "name": "ImgBB",
+      "endpoint": "https://api.imgbb.com/1/upload",
+      "file_field": "image",
+      "url_path": "data.url",
+      "auth_header": "query:key",
+      "expiration_default": 0,
+      "endpoint_user_input": false,
+      "endpoint_hint": "",
+      "key_hint": "免费 key：在 https://api.imgbb.com/ 注册后获取"
+    },
+    {
+      "id": "lsky",
+      "name": "兰空图床 Lsky Pro（自建）",
+      "endpoint": "",
+      "file_field": "file",
+      "url_path": "data.links.url",
+      "auth_header": "",
+      "expiration_default": 0,
+      "endpoint_user_input": true,
+      "endpoint_hint": "填你自己的域名，例如 https://img.example.com/api/v1/upload",
+      "key_hint": "兰空后台生成的 API Token（以 Authorization: Bearer 发送）"
+    }
+  ]
+}
