@@ -70,7 +70,7 @@ assistant/
 │   ├── build_portable.cmd      # ★ 便携版打包：产出 dist/QuickAI/{quickai.exe, run.bat, data/, plugins/}
 │   ├── install2.cmd            # pnpm 安装（npmmirror 源，含 hoisted 参数）
 │   └── gen-icons.ps1           # 生成 src-tauri/icons/ 所需图标
-├── docs/                       # 文档（入口是 docs/README.md）
+├── docs/                       # 文档（入口是 DEVELOPMENT.md）
 ├── plugins/                    # 与 exe 同级（plugins_root = 兄弟目录），见 §8.1
 ├── src/                        # 前端（React 19 + TS）
 │   ├── main.tsx
