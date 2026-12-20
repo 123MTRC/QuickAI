@@ -44,7 +44,7 @@ scripts\test.cmd    # vitest + cargo test --lib
 
 ## 文档
 
-开发文档见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)：环境搭建、目录结构、配置模型、命令与事件、存储、插件、Agent、图床、已知坑、修改指引。
+开发文档见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)：环境搭建、目录结构、配置模型、命令与事件、存储、插件、Agent、图床、修改指引。
 
 ## 许可
 

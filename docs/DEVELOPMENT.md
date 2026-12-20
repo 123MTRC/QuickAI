@@ -402,60 +402,7 @@ dist\QuickAI\
 
 ---
 
-## 12. 已知坑
-
-按"改之前务必看完"的优先级排列。
-
-### 12.1 环境类
-
-| 坑 | 现象 | 解法 |
-|---|---|---|
-| pnpm 必须 hoisted | `Cannot find module '@tauri-apps/cli/tauri.js'` | Windows 建符号链接需管理员权限；`pnpm install --config.node-linker=hoisted` |
-| cargo 不要配国内镜像 | `invalid argument: 'port'` | `~/.cargo/config.toml` 只保留 `[net] git-fetch-with-cli = true` / `retry = 5` |
-| 批处理调用 .cmd 必须 `call` | 脚本执行到 `pnpm.cmd` 就停 | 一律写 `call pnpm.cmd ...` |
-| `.cmd` / `.ps1` 必须纯 ASCII | 中文注释被当命令执行，刷出乱码报错 | `cmd.exe` 按当前 ANSI 代码页逐字节解码；中文说明写进 docs |
-| PowerShell 读文本要指定编码 | 日志乱码 | `Get-Content -Encoding UTF8` |
-| GitHub Release 下载慢 | curl 走 schannel 只有 12 KB/s | `Start-BitsTransfer` + `Complete-BitsTransfer` |
-
-### 12.2 架构类
-
-- **Tauri 同步命令会卡死 UI**：`#[tauri::command] fn` 在 UI 主线程执行，写盘、起进程、发 HTTP、等就绪一律写 `async fn`（跑在 tokio）。带 `State<'_>` 引用的 async 命令必须返回 `Result`。
-- **窗口操作要在 capabilities 授权**：Tauri 2 把所有窗口操作纳入 ACL，`capabilities/default.json` 缺权限时 `invoke` 被前端静默拒绝，肉眼就是"点了没反应"。关键路径上可能未授权的 API 要加兜底（如 `isMaximized().catch(() => false)`）。`setAlwaysOnTop` 走自定义 Rust 命令，不受 ACL 限制。
-
-### 12.3 窗口几何
-
-尺寸与位置存 `config.json`，还原在 `lib.rs::setup`（延迟到窗口就绪后），保存在 `App.tsx::doGeoSave`。当前模型刻意保持简单：
-
-1. 首次运行 **不做任何 `set_size`**，用 `tauri.conf.json` 的初始尺寸（470×660）。
-2. 之后由 `doGeoSave` 用**目标值**写 `win_w/win_h`；`persist_geom`（Rust，关闭/隐藏时）只写 `win_x/win_y`，不写尺寸。
-3. **尺寸一律用物理像素**，逻辑整数在分数缩放下不是"不动点"（175% 时存 902 → 渲染 903 → 再存 903 才稳定）。
-4. **保存与设置同口径：内部（客户区）尺寸**。`set_size` 设的是 inner size，`outer_size()` 含边框阴影（实测大约 16×9），读 outer 存、inner 还原会每次累加差值。
-5. **最小化时绝不记尺寸**：最小化触发 `onResized`，`innerSize()` 报 144×19，会被当成用户缩放写盘，**下次启动**只剩一条标题栏。`onResized` 与 `doGeoSave` 各判一次 `isMinimized()`，并加"小于 300×250 不写盘"兜底。
-6. **哨兵坐标 `(-32000,-32000)`**：最小化/隐藏时 OS 回报这个屏幕外坐标，存盘并 `set_position` 会让窗口彻底消失。保存与还原都要拦截（`> -30000` 才生效）。
-7. **折叠态尺寸不写盘**：只记在会话内 `miniSizeRef`，重启后回默认最小态（350×150）。
-8. **启动不抖动**：窗口以 `visible:false` 创建，几何全在隐藏状态应用完，最后 `show()` 一次。
-9. `onMoved` 时用已知目标值写盘，不读 OS 回值；`onResized` 才读 OS，且差 ≤2px 视为同一尺寸忽略。
-10. 折叠时整份保存要用 `configRef.current` 做底稿，否则会用启动时的旧尺寸覆盖刚拉好的尺寸。
-
-### 12.4 其他
-
-- **端口冲突**：local-llm 17832、web-tool 17834、其内嵌 SearXNG 18080、voice-tool 17836、video-tool 17838；已废弃的 web-search 曾用 17833。
-- **孤儿进程**：sidecar 是 quickai 的子进程，主进程被强杀后 sidecar 不回收，会挂在旧端口上。用 `Get-NetTCPConnection -State Listen` 看实际监听端口。
-- **事件名改动要全仓搜**：例如 `media://result` 曾误以为没人发射而删掉监听，导致 Agent 模式不显示图片。
-
----
-
-## 13. 已知问题
-
-**构建后首次启动偶发丢配置（providers / 能力槽）**：很早之前的现象，操作不明，之后从未再触发，用户已决定挂起等复现，不再主动追查。
-
-- 窗口尺寸丢失是**另一回事**，已单独定位修复（最小化尺寸被当用户缩放写盘，见 12.3），不要当同一线索。
-- 排查入口：`%APPDATA%\com.quickai.app\quickai.log`。每次 load / save 都记一行，看 `load` 的 `providers=` 是 0 还是后面某条 `save[...]` 把它写成 0；出现 `load: 解析失败` 就去找 `.corrupt.<时间戳>.json` 抢救。
-- 已保留的加固：`config_path` 取不到 `app_data_dir()` 直接报错（旧实现会退化到当前目录，可能是真凶）；保存时若本次把 `providers` 清空而磁盘上非空，先复制 `config.json.pre-empty-<时间戳>` 再写盘并告警；打包脚本改为先 `taskkill` 不带 `/F`、等 2 秒给防抖落盘留时间。
-
----
-
-## 14. 常见修改指引
+## 12. 常见修改指引
 
 | 想改什么 | 改哪里 |
 |---|---|
