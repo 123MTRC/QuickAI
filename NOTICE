@@ -1,0 +1,47 @@
+QuickAI
+Copyright (c) 2026 123MTRC
+
+本仓库主体代码（src/、src-tauri/、scripts/、docs/、根目录配置文件）采用 MIT 许可，见 LICENSE。
+
+第三方组件说明
+==============
+
+本仓库不包含任何第三方运行时二进制、模型权重或外部服务程序。以下组件可能由用户
+在自行搭建插件环境时下载并放入本地 plugins/ 目录，它们不由本仓库分发，也不受
+本仓库 MIT 许可覆盖：
+
+1. SearXNG（AGPL-3.0）
+   位置：plugins/web-tool/searxng/（由 plugins/web-tool/setup.bat 下载）
+   用途：联网搜索的聚合后端
+   许可：AGPL-3.0。该目录已通过 .gitignore 排除，不在本仓库内。
+   注意：AGPL-3.0 将"通过网络提供服务"视为分发。若你自行打包并分发包含
+   SearXNG 的产物（例如 scripts/build_portable.cmd 生成的便携版），需自行
+   履行 AGPL-3.0 义务，包括向使用者提供对应源码。这与本仓库主体的 MIT
+   许可是两件事。仅个人使用、不对外分发则无此义务。
+
+2. Python embeddable（PSF License）
+   位置：plugins/*/python_embeded/（由各插件 setup.bat 下载）
+   用途：运行插件 sidecar 的 Python 解释器
+   许可：Python Software Foundation License，随其官方发行版提供。
+
+3. ffmpeg / ffprobe（LGPL-3.0 或 GPL-3.0，取决于构建）
+   位置：plugins/video-tool/ffmpeg.exe、ffprobe.exe（由 setup.bat 下载）
+   用途：视频抽帧
+   注意：请按你实际下载的构建版本遵守对应许可。这两个二进制已通过
+   .gitignore 排除，不在本仓库内。
+
+4. llama.cpp / llama-server（MIT）
+   位置：由用户自行放入本地模型插件目录
+   用途：本地模型推理
+   许可：MIT。
+
+5. 前端与 Rust 依赖
+   package.json / pnpm-lock.yaml / Cargo.toml / Cargo.lock 中列出的依赖，
+   其许可由各自项目定义，安装时请自行核对。
+
+便携版分发提醒
+==============
+
+scripts/build_portable.cmd 会把 plugins/ 目录一同拷入便携版产物。如果你打算
+把该产物分发给他人，请先确认其中包含的第三方组件及其许可义务；必要时移除
+相关插件目录，只分发核心程序。
